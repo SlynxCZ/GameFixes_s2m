@@ -46,7 +46,7 @@
 //
 //   IGameFixes* g_pGameFixes = nullptr;
 //   int ret;
-//   GET_SOURCE2MOD_IFACE(g_pGameFixes, IGameFixes, GAMEFIXES_INTERFACE_VERSION, ret);
+//   GET_SOURCE2MOD_IFACE(g_pGameFixes, IGameFixes, GAMEFIXES_INTERFACE_VERSION, ret, nullptr);
 //
 // A Metamod:Source plugin gets it through g_SMAPI->MetaFactory(GAMEFIXES_INTERFACE_VERSION, ...).
 //

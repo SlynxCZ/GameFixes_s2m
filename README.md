@@ -20,7 +20,7 @@ IGameFixes* g_pGameFixes = nullptr;
 void MyPlugin::OnAllSource2ModPluginsLoaded()
 {
     int ret;
-    GET_SOURCE2MOD_IFACE(g_pGameFixes, IGameFixes, GAMEFIXES_INTERFACE_VERSION, ret);
+    GET_SOURCE2MOD_IFACE(g_pGameFixes, IGameFixes, GAMEFIXES_INTERFACE_VERSION, ret, nullptr);
 }
 ```
 
