@@ -57,7 +57,7 @@
 #include "fixes/water_jump.h"
 
 GameFixesPlugin g_Plugin;
-SOURCE2MOD_EXPOSE(PLUGIN_NAME, g_Plugin);
+SOURCE2MOD_EXPOSE(g_Plugin);
 
 bool GameFixesPlugin::Load(ISource2ModAPI* api, char* error, size_t maxlen, bool late)
 {
