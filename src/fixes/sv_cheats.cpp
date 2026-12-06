@@ -48,7 +48,7 @@ bool CSvCheatsFix::Load(char* error, size_t maxlen)
     m_svCheatsIndex = g_pSource2ModConVars->GetConvarAccessIndexByName("sv_cheats");
     if (m_svCheatsIndex == SOURCE2MOD_INVALID_CONVAR_INDEX)
     {
-        snprintf(error, maxlen, "sv_cheats not found");
+        g_pSource2ModAPI->Format(error, maxlen, "sv_cheats not found");
         return false;
     }
 
@@ -68,7 +68,7 @@ bool CSvCheatsFix::Load(char* error, size_t maxlen)
 
     if (!id)
     {
-        snprintf(error, maxlen, "the core refused the ConVar change hook");
+        g_pSource2ModAPI->Format(error, maxlen, "the core refused the ConVar change hook");
         return false;
     }
 
@@ -86,7 +86,7 @@ bool CSvCheatsFix::Load(char* error, size_t maxlen)
 
     if (!m_noclipHookId)
     {
-        snprintf(error, maxlen, "the core refused the noclip command listener");
+        g_pSource2ModAPI->Format(error, maxlen, "the core refused the noclip command listener");
         return false;
     }
 

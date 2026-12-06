@@ -50,13 +50,13 @@ bool CDemoRecordFix::Load(char* error, size_t maxlen)
     ISource2ModFunction* pFunction = FindFunction("CServerSideClientBase::Disconnect", error, maxlen);
     if (!pFunction)
     {
-        std::snprintf(error, maxlen, "CServerSideClientBase::Disconnect not found (see the console)");
+        g_pSource2ModAPI->Format(error, maxlen, "CServerSideClientBase::Disconnect not found (see the console)");
         return false;
     }
 
     if (!Hook(HookPoint::Function(pFunction), HookTarget::All(), { this, &CDemoRecordFix::OnDisconnect }))
     {
-        std::snprintf(error, maxlen, "could not hook CServerSideClient::Disconnect");
+        g_pSource2ModAPI->Format(error, maxlen, "could not hook CServerSideClient::Disconnect");
         return false;
     }
 

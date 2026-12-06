@@ -49,14 +49,14 @@ bool CWaterJumpFix::Load(char* error, size_t maxlen)
     // CCSPlayer_MovementServices::WaterMove(CMoveData* mv): pre, the original still runs.
     if (!Hook(HookPoint::WaterMove, HookTarget::All(), { this, &CWaterJumpFix::OnWaterMove }))
     {
-        std::snprintf(error, maxlen, "CCSPlayer_MovementServices::WaterMove cannot be hooked on this game");
+        g_pSource2ModAPI->Format(error, maxlen, "CCSPlayer_MovementServices::WaterMove cannot be hooked on this game");
         return false;
     }
 
     // CCSPlayer_MovementServices::CategorizePosition(CMoveData* mv, bool bStayOnGround): pre.
     if (!Hook(HookPoint::CategorizePosition, HookTarget::All(), { this, &CWaterJumpFix::OnCategorizePosition }))
     {
-        std::snprintf(error, maxlen, "CCSPlayer_MovementServices::CategorizePosition cannot be hooked on this game");
+        g_pSource2ModAPI->Format(error, maxlen, "CCSPlayer_MovementServices::CategorizePosition cannot be hooked on this game");
         return false;
     }
 

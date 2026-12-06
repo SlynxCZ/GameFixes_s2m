@@ -43,6 +43,7 @@
 // One include per fix, alphabetical, as they are ported:
 #include "fixes/abstract_entity.h"
 #include "fixes/beam_crash.h"
+#include "fixes/block_peerlist.h"
 #include "fixes/cstv_bot_quota.h"
 #include "fixes/demo_record.h"
 #include "fixes/hammer_id.h"
@@ -126,6 +127,7 @@ std::vector<std::unique_ptr<CFix>> GameFixesPlugin::CreateFixes()
     std::vector<std::unique_ptr<CFix>> fixes;
     fixes.push_back(std::make_unique<CAbstractEntityFix>());
     fixes.push_back(std::make_unique<CBeamCrashFix>());
+    fixes.push_back(std::make_unique<CBlockPeerListFix>());
     fixes.push_back(std::make_unique<CCstvBotQuotaFix>());
     fixes.push_back(std::make_unique<CDemoRecordFix>());
     fixes.push_back(std::make_unique<CHammerIdFix>());

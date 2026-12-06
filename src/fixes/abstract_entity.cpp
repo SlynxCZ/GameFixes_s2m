@@ -91,7 +91,7 @@ bool CAbstractEntityFix::Load(char* error, size_t maxlen)
         });
     if (!id)
     {
-        snprintf(error, maxlen, "could not hook CEntitySystem::CreateEntityFromKeyValues");
+        g_pSource2ModAPI->Format(error, maxlen, "could not hook CEntitySystem::CreateEntityFromKeyValues");
         return false;
     }
 

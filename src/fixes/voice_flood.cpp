@@ -54,20 +54,40 @@ static constexpr uint32_t kMaxPacketsPerWindow = 1024;
 const char* CVoiceFloodFix::GetDescription() const
 {
     return "Drops malformed or oversized clc_VoiceData before the engine handles it (16 KiB / 64 packets per\n"
-           "message) and holds every client to 192 messages, 256 KiB and 1024 packets per second. Never kicks anyone.";
+           "message) and holds every client to 192 messages, 256 KiB and 1024 packets per second. On top of that it\n"
+           "mirrors each sender's voice queue by (section, sequence) and drops the voice of anyone who, with backwards\n"
+           "sequence numbers, grows it past queue_limit packets in a second -- the way other clients are made to\n"
+           "overflow and crash. Never kicks anyone.";
+}
+
+const char* CVoiceFloodFix::GetConfigDefaults() const
+{
+    return R"json(
+        // How many voice packets one sender may make the other clients hold
+        // (over one second) before its voice is dropped. A normal talker sits
+        // far below this; a sender that walks its sequence numbers backwards to
+        // overflow the listeners' queues shoots past it. 0 turns this check off
+        // (the size / rate limits above still apply).
+        "queue_limit": 1000
+    )json";
+}
+
+void CVoiceFloodFix::ReadConfig(const FixConfig& config)
+{
+    m_nQueueLimit = (std::max)(config.GetInt("queue_limit", 1000), 0);
 }
 
 bool CVoiceFloodFix::Load(char* error, size_t maxlen)
 {
     if (!g_pSource2ModNetworkMessages || !g_pSource2ModClients)
     {
-        std::snprintf(error, maxlen, "the core has no network messages / clients interface: update Source2Mod");
+        g_pSource2ModAPI->Format(error, maxlen, "the core has no network messages / clients interface: update Source2Mod");
         return false;
     }
 
     if (!HookClientMessage({ this, &CVoiceFloodFix::OnClientMessage }))
     {
-        std::snprintf(error, maxlen, "could not hook the clients' messages");
+        g_pSource2ModAPI->Format(error, maxlen, "could not hook the clients' messages");
         return false;
     }
 
@@ -177,6 +197,23 @@ bool CVoiceFloodFix::ShouldDrop(CServerSideClientBase* pClient, const CCLCMsg_Vo
         return true;
     if (budget.packets + packets > kMaxPacketsPerWindow)
         return true;
+
+    // Mirror the client's own voice queue, which sorts by (section, sequence)
+    // and only expires the front. A sender walking its sequence backwards keeps
+    // the front newest, so nothing expires and the queue grows until it passes
+    // the limit; from there its voice is dropped and never reaches anyone (the
+    // mirror then drains on its own within the window, as these entries age).
+    if (m_nQueueLimit > 0)
+    {
+        const uint64_t nKey = (static_cast<uint64_t>(audio.section_number()) << 32)
+                            | static_cast<uint32_t>(audio.sequence_bytes());
+        std::multimap<uint64_t, double>& queue = budget.queue;
+        while (!queue.empty() && queue.begin()->second <= now - kBudgetWindow)
+            queue.erase(queue.begin());
+        if (static_cast<int>(queue.size()) >= m_nQueueLimit)
+            return true;
+        queue.emplace(nKey, now);
+    }
 
     budget.recent.push_back({ now, cost, packets });
     budget.cost += cost;

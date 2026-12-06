@@ -107,7 +107,7 @@ bool CSteamBanFix::Load(char* error, size_t maxlen)
     if (!Hook(point, HookTarget::All(), { this, &CSteamBanFix::OnCheckSteamBan }, false) ||
         !Hook(point, HookTarget::All(), { this, &CSteamBanFix::OnCheckSteamBan }, true))
     {
-        std::snprintf(error, maxlen, "could not hook GameSystem_Think_CheckSteamBan");
+        g_pSource2ModAPI->Format(error, maxlen, "could not hook GameSystem_Think_CheckSteamBan");
         return false;
     }
 

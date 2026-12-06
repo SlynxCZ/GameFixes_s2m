@@ -82,7 +82,7 @@ bool CServerListPlayersFix::Load(char* error, size_t maxlen)
 
     if (!activated || !deactivated)
     {
-        snprintf(error, maxlen, "the Steam API activation hook points are not available on this game");
+        g_pSource2ModAPI->Format(error, maxlen, "the Steam API activation hook points are not available on this game");
         return false;
     }
 
@@ -91,7 +91,7 @@ bool CServerListPlayersFix::Load(char* error, size_t maxlen)
 
     if (!AddRepeatingTimer(m_flUpdateInterval, [this]() { UpdatePlayers(); }))
     {
-        snprintf(error, maxlen, "could not create the update timer");
+        g_pSource2ModAPI->Format(error, maxlen, "could not create the update timer");
         return false;
     }
 

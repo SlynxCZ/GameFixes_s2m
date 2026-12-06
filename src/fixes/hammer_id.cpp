@@ -46,7 +46,7 @@ bool CHammerIdFix::Load(char* error, size_t maxlen)
     const std::vector<uint8_t> patch = ParseHexBytes(pszPatch ? pszPatch : "");
     if (patch.empty())
     {
-        snprintf(error, maxlen, "gamedata \"SetSchemaHammerUniqueId\" has no usable \"patches\" entry for this platform");
+        g_pSource2ModAPI->Format(error, maxlen, "gamedata \"SetSchemaHammerUniqueId\" has no usable \"patches\" entry for this platform");
         return false;
     }
 
@@ -57,7 +57,7 @@ bool CHammerIdFix::Load(char* error, size_t maxlen)
     if (!WriteCode(pTarget, patch.data(), patch.size()))
     {
         m_original.clear();
-        snprintf(error, maxlen, "could not write the patch at %p", pTarget);
+        g_pSource2ModAPI->Format(error, maxlen, "could not write the patch at %p", pTarget);
         return false;
     }
 

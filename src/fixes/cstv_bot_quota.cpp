@@ -52,14 +52,14 @@ bool CCstvBotQuotaFix::Load(char* error, size_t maxlen)
     // there is no moment in which it refuses the HLTV for anyone else.
     if (!Hook(HookPoint::Function(pCandidate), HookTarget::All(), { this, &CCstvBotQuotaFix::OnTeamCandidate }))
     {
-        std::snprintf(error, maxlen, "could not hook the team predicate");
+        g_pSource2ModAPI->Format(error, maxlen, "could not hook the team predicate");
         return false;
     }
 
     if (!Hook(HookPoint::Function(pSelect), HookTarget::All(), { this, &CCstvBotQuotaFix::OnSelectAndKickBot }, false) ||
         !Hook(HookPoint::Function(pSelect), HookTarget::All(), { this, &CCstvBotQuotaFix::OnSelectAndKickBot }, true))
     {
-        std::snprintf(error, maxlen, "could not hook the bot selection");
+        g_pSource2ModAPI->Format(error, maxlen, "could not hook the bot selection");
         return false;
     }
 

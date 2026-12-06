@@ -42,7 +42,7 @@ void CFix::Log(const char* pszFormat, ...) const
 
     va_list args;
     va_start(args, pszFormat);
-    std::vsnprintf(szMessage, sizeof(szMessage), pszFormat, args);
+    g_pSource2ModAPI->FormatArgs(szMessage, sizeof(szMessage), pszFormat, args);
     va_end(args);
 
     GF_Log("%s: %s", GetName(), szMessage);
@@ -88,7 +88,7 @@ ISource2ModFunction* CFix::FindFunction(const char* pszName, char* error, size_t
     ISource2ModFunction* pFunction = g_pSource2ModFunctions->Find(pszName);
     if (!pFunction && error && maxlen)
     {
-        std::snprintf(error, maxlen, "gamedata function \"%s\" not found, or its signature does not match this game "
+        g_pSource2ModAPI->Format(error, maxlen, "gamedata function \"%s\" not found, or its signature does not match this game "
                                      "(game_fixes.json / gamedata.json; the reason is on the console)", pszName);
     }
     return pFunction;
@@ -101,7 +101,7 @@ bool CFix::FindOffset(const char* pszName, int& offset, char* error, size_t maxl
         return true;
 
     if (error && maxlen)
-        std::snprintf(error, maxlen, "gamedata offset \"%s\" not found for this platform (game_fixes.json / gamedata.json)", pszName);
+        g_pSource2ModAPI->Format(error, maxlen, "gamedata offset \"%s\" not found for this platform (game_fixes.json / gamedata.json)", pszName);
     return false;
 }
 
@@ -109,7 +109,7 @@ ISource2ModMemory CFix::FindAddress(const char* pszName, char* error, size_t max
 {
     ISource2ModMemory address = g_pSource2ModGameConfig->ResolveSignature(pszName);
     if (!address && error && maxlen)
-        std::snprintf(error, maxlen, "gamedata \"%s\" did not resolve: no entry for this platform, or the module / pattern "
+        g_pSource2ModAPI->Format(error, maxlen, "gamedata \"%s\" did not resolve: no entry for this platform, or the module / pattern "
                                      "was not found (game_fixes.json / gamedata.json)", pszName);
     return address;
 }

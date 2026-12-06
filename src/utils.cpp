@@ -47,7 +47,7 @@ void GF_Log(const char* pszFormat, ...)
 
     va_list args;
     va_start(args, pszFormat);
-    std::vsnprintf(szMessage, sizeof(szMessage), pszFormat, args);
+    g_pSource2ModAPI->FormatArgs(szMessage, sizeof(szMessage), pszFormat, args);
     va_end(args);
 
     // The core adds the "[Game Fixes] " prefix and no newline.

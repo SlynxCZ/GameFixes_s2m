@@ -57,7 +57,7 @@ bool CInputActivatorCrashFix::Load(char* error, size_t maxlen)
         });
     if (!id)
     {
-        snprintf(error, maxlen, "the AcceptInput hook point is not available");
+        g_pSource2ModAPI->Format(error, maxlen, "the AcceptInput hook point is not available");
         return false;
     }
 

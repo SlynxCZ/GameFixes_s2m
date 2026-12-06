@@ -49,12 +49,16 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <map>
 
 class CVoiceFloodFix final : public CFix
 {
 public:
     const char* GetName() const override { return "voice_flood"; }
     const char* GetDescription() const override;
+
+    const char* GetConfigDefaults() const override;
+    void ReadConfig(const FixConfig& config) override;
 
     bool Load(char* error, size_t maxlen) override;
     void Unload() override;
@@ -81,9 +85,25 @@ private:
         std::deque<Work> recent;
         size_t cost = 0;
         uint32_t packets = 0;
+
+        // A mirror of the client's own voice receive queue: the engine sorts
+        // queued voice by (section_number, sequence_bytes) and only ever drops
+        // the front, so a sender who walks its sequence backwards keeps every
+        // packet queued and grows that queue without bound until the receiving
+        // clients overflow (~120k entries) and crash. This map replays the same
+        // key order and front-only expiry, so the same backwards sequence grows
+        // it here too; once it passes the limit the sender's voice is dropped
+        // and never reaches anyone. Keyed ((section_number << 32) |
+        // sequence_bytes) -> the game time the packet arrived.
+        std::multimap<uint64_t, double> queue;
     };
 
     bool ShouldDrop(CServerSideClientBase* pClient, const CCLCMsg_VoiceData& msg);
+
+    // How many voice packets a sender may make the other clients hold (over one
+    // second, the same window the client expires on) before its voice is
+    // dropped; 0 turns the queue check off. Read from the config.
+    int m_nQueueLimit = 1000;
 
     Budget m_Budgets[ABSOLUTE_PLAYER_LIMIT];
     uint64_t m_nDropped = 0;

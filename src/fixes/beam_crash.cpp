@@ -140,7 +140,7 @@ bool CBeamCrashFix::Load(char* error, size_t maxlen)
 
     if (!bHooked)
     {
-        snprintf(error, maxlen, "could not hook CBeam::SetBeamOrigin / SetBeamEndPos");
+        g_pSource2ModAPI->Format(error, maxlen, "could not hook CBeam::SetBeamOrigin / SetBeamEndPos");
         return false;
     }
 

@@ -99,7 +99,7 @@ bool CRampbugFix::Load(char* error, size_t maxlen)
 {
     if (!g_pSource2ModTrace)
     {
-        std::snprintf(error, maxlen, "the core has no trace interface (CNavPhysicsInterface)");
+        g_pSource2ModAPI->Format(error, maxlen, "the core has no trace interface (CNavPhysicsInterface)");
         return false;
     }
 
@@ -110,7 +110,7 @@ bool CRampbugFix::Load(char* error, size_t maxlen)
     if (!Hook(HookPoint::ProcessMovement, HookTarget::All(), { this, &CRampbugFix::OnProcessMovement }, false)
         || !Hook(HookPoint::ProcessMovement, HookTarget::All(), { this, &CRampbugFix::OnProcessMovement }, true))
     {
-        std::snprintf(error, maxlen, "CCSPlayer_MovementServices::ProcessMovement cannot be hooked on this game");
+        g_pSource2ModAPI->Format(error, maxlen, "CCSPlayer_MovementServices::ProcessMovement cannot be hooked on this game");
         return false;
     }
 
@@ -118,14 +118,14 @@ bool CRampbugFix::Load(char* error, size_t maxlen)
     if (!Hook(HookPoint::TryPlayerMove, HookTarget::All(), { this, &CRampbugFix::OnTryPlayerMove }, false)
         || !Hook(HookPoint::TryPlayerMove, HookTarget::All(), { this, &CRampbugFix::OnTryPlayerMove }, true))
     {
-        std::snprintf(error, maxlen, "CCSPlayer_MovementServices::TryPlayerMove cannot be hooked on this game");
+        g_pSource2ModAPI->Format(error, maxlen, "CCSPlayer_MovementServices::TryPlayerMove cannot be hooked on this game");
         return false;
     }
 
     // void CCSPlayer_MovementServices::CategorizePosition(CMoveData* mv, bool bStayOnGround): pre
     if (!Hook(HookPoint::CategorizePosition, HookTarget::All(), { this, &CRampbugFix::OnCategorizePosition }, false))
     {
-        std::snprintf(error, maxlen, "CCSPlayer_MovementServices::CategorizePosition cannot be hooked on this game");
+        g_pSource2ModAPI->Format(error, maxlen, "CCSPlayer_MovementServices::CategorizePosition cannot be hooked on this game");
         return false;
     }
 
