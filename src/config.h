@@ -141,9 +141,18 @@ public:
         return pszKey ? pszKey : "";
     }
     /// Member @p nIndex of an object (its value) or element @p nIndex of an array.
+    /// ISource2ModJSONValue::At() only indexes arrays, so an object's member is
+    /// looked up by its key.
     FixConfig At(int nIndex) const
     {
-        return FixConfig(m_pNode ? m_pNode->At(nIndex) : nullptr);
+        if (!m_pNode)
+            return FixConfig();
+        if (m_pNode->IsObject())
+        {
+            const char* pszKey = m_pNode->KeyAt(nIndex);
+            return FixConfig(pszKey ? m_pNode->Get(pszKey) : nullptr);
+        }
+        return FixConfig(m_pNode->At(nIndex));
     }
     FixConfig At(const char* pszKey) const { return Section(pszKey); }
 

@@ -32,11 +32,16 @@
  * Project: GameFixes_s2m
  */
 
-// curtime is a 32-bit float; after a day or two on one map it has lost enough
-// precision for animation, movement and lag compensation to go sluggish, and
-// nothing in the game ever resets it. Every reload_interval seconds, while no
-// human is connected, the current map is reloaded; the remaining mp_timelimit
-// is carried over to the fresh map.
+// What decides how fast a client plays a player's animations, from the server's side:
+//   - how many ticks the server simulates per second (the whole game, animations included, slows down
+//     with it when the server falls behind its tick rate),
+//   - the pawn's networked CBaseEntity::m_flTimeScale (the entity's own time scale, multiplied into its
+//     animation time),
+//   - the anim graph controller's networked m_flPlaybackRate.
+// The earlier version reloaded the map on an empty server to reset curtime -- but a changelevel already
+// restarts the server tick and curtime, and a test server faked to 72 h of process uptime animated
+// normally, so that reset never touched the cause. This one watches the three and keeps the pawns' values
+// at their normal 1, logging whatever it finds so the next slowdown says where it comes from.
 #pragma once
 
 #include "fix.h"
@@ -47,33 +52,32 @@ public:
     const char* GetName() const override { return "slow_animation"; }
     const char* GetDescription() const override
     {
-        return "curtime is a 32-bit float and loses precision after a day or two of\n"
-               "uptime on one map (animations and movement turn sluggish). Every\n"
-               "reload_interval seconds, while no human is connected, the current map\n"
-               "is reloaded to reset it; the remaining mp_timelimit is carried over.";
+        return "Animations playing slow: logs when the server simulates fewer ticks per second than\n"
+               "its tick rate, and puts a player pawn's time scale / anim playback rate back to 1\n"
+               "(logged) when something moved it.";
     }
     const char* GetConfigDefaults() const override
     {
         return R"json(
-        "reload_interval": 1800   // seconds between empty-server checks (at least 60)
+        "min_tick_ratio": 0.95,      // log when the server simulates less than this share of its tick rate
+        "reset_time_scale": true,    // a pawn's m_flTimeScale back to 1
+        "reset_playback_rate": true  // a pawn's anim graph m_flPlaybackRate back to 1
 )json";
     }
 
     void ReadConfig(const FixConfig& config) override;
     bool Load(char* error, size_t maxlen) override;
-    void OnStartupServer(StartupServerContext& ctx) override;
+    void OnGameFrame(bool simulating) override;
 
 private:
-    void OnReloadTimer();
-    int CountHumanPlayers() const;
+    void CheckPawns();
 
-    // Seconds between empty-server checks ("reload_interval").
-    float m_flReloadInterval = 1800.0f;
+    float m_flMinTickRatio = 0.95f;
+    bool m_bResetTimeScale = true;
+    bool m_bResetPlaybackRate = true;
 
-    // Map name and game time from the last StartupServer.
-    char m_szMap[256] = "";
-    double m_dMapStartTime = 0.0;
-
-    // Remaining mp_timelimit (minutes) to restore after a reload; < 0 = none.
-    float m_flPendingTimelimit = -1.0f;
+    // Ticks simulated since m_dWindowStart (Plat_FloatTime, real seconds)
+    double m_dWindowStart = 0.0;
+    int m_iWindowTicks = 0;
+    double m_dLastSlowLog = -1.0e9;
 };
