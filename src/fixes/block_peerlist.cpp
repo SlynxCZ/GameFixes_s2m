@@ -46,8 +46,8 @@ const char* CBlockPeerListFix::GetDescription() const
 {
     return "Stops the server sending svc_PeerList, so clients never build the P2P voice peer mesh a malicious\n"
            "player abuses to crash or flood others with direct CP2P_Voice packets (no server relay in the path).\n"
-           "Disables in-game P2P voice (proximity / party voice); ordinary relayed team voice is unaffected. Off\n"
-           "by default; enable it only if your server does not use sv_voice_proximity.";
+           "Disables in-game P2P voice (proximity / party voice); ordinary relayed team voice is unaffected. On\n"
+           "by default; turn it off if your server uses sv_voice_proximity.";
 }
 
 bool CBlockPeerListFix::Load(char* error, size_t maxlen)

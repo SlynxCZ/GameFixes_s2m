@@ -53,7 +53,8 @@
 // and party/lobby voice between players on the server. What it does NOT touch:
 // ordinary team voice, which the server relays as clc_VoiceData / svc_VoiceData
 // and plays as sounds/ServerVoice.vsnd -- a separate path that does not need
-// the peer list. Turn this off if your server actually uses sv_voice_proximity.
+// the peer list. On by default; turn it off if your server actually uses
+// sv_voice_proximity.
 #pragma once
 
 #include "fix.h"
@@ -66,10 +67,6 @@ class CBlockPeerListFix final : public CFix
 public:
     const char* GetName() const override { return "block_peerlist"; }
     const char* GetDescription() const override;
-
-    // Off by default: it disables in-game P2P voice (proximity / party voice),
-    // so a server turns it on only when it wants that trade for the protection.
-    bool EnabledByDefault() const override { return false; }
 
     bool Load(char* error, size_t maxlen) override;
     void Unload() override;
